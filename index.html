@@ -1,778 +1,392 @@
 <!DOCTYPE html>
 <html lang="az">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Onlayn Mağaza</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #f3f4f6;
-            color: #1f2937;
-            padding-bottom: 90px;
-        }
-
-        header {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        header h1 {
-            font-size: 24px;
-            letter-spacing: 0.5px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 25px auto;
-            padding: 0 15px;
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
-        }
-
-        .product-card {
-            background: white;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .product-img {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-            background-color: #e5e7eb;
-        }
-
-        .product-info {
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-            justify-content: space-between;
-        }
-
-        .product-title {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .product-price {
-            font-size: 20px;
-            font-weight: 700;
-            color: #16a34a;
-            margin-bottom: 14px;
-        }
-
-        .buy-btn {
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: background 0.2s;
-        }
-
-        .buy-btn:hover {
-            background-color: #1d4ed8;
-        }
-
-        .empty-msg {
-            text-align: center;
-            color: #6b7280;
-            font-size: 18px;
-            margin-top: 60px;
-        }
-
-        /* Sağ alt + düyməsi */
-        .fab-btn {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background-color: #16a34a;
-            color: white;
-            font-size: 36px;
-            border: none;
-            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
-            transition: transform 0.2s;
-        }
-
-        .fab-btn:hover {
-            transform: scale(1.08);
-        }
-
-        /* Modallar */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.65);
-            z-index: 300;
-            align-items: center;
-            justify-content: center;
-            padding: 15px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            width: 100%;
-            max-width: 480px;
-            border-radius: 16px;
-            padding: 24px;
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 15px;
-            right: 18px;
-            font-size: 24px;
-            cursor: pointer;
-            color: #6b7280;
-            border: none;
-            background: none;
-        }
-
-        .modal h2 {
-            margin-bottom: 16px;
-            font-size: 20px;
-            color: #111827;
-        }
-
-        .form-group {
-            margin-bottom: 13px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #374151;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 14.5px;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 12px;
-            background-color: #16a34a;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        .submit-btn:hover {
-            background-color: #15803d;
-        }
-
-        .error-text {
-            color: #dc2626;
-            font-size: 14px;
-            margin-top: 8px;
-            display: none;
-        }
-
-        /* Ödəniş Kartı Qutusu */
-        .payment-box {
-            background: #eff6ff;
-            border: 1px dashed #2563eb;
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .payment-box p {
-            font-size: 13px;
-            color: #1e40af;
-            margin-bottom: 6px;
-        }
-
-        .card-display {
-            font-size: 17px;
-            font-weight: 700;
-            color: #111827;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-            word-break: break-all;
-        }
-
-        .copy-btn {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .copy-btn:hover {
-            background: #1d4ed8;
-        }
-
-        /* Satıcı Paneli Tabları */
-        .tabs {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 18px;
-            border-bottom: 2px solid #e5e7eb;
-            padding-bottom: 8px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 8px 4px;
-            border: none;
-            background: #f3f4f6;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .tab-btn.active {
-            background: #2563eb;
-            color: white;
-        }
-
-        /* Sifariş Kartı (Satıcı üçün) */
-        .order-item {
-            background: #f9fafb;
-            border: 1px solid #d1d5db;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 12px;
-            font-size: 14px;
-        }
-
-        .order-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
-        }
-
-        .paid-badge {
-            background: #dcfce7;
-            color: #15803d;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-
-        .order-item p {
-            margin-bottom: 5px;
-            line-height: 1.4;
-        }
-
-        .receipt-box {
-            margin-top: 10px;
-            background: white;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .receipt-box span {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #4b5563;
-            margin-bottom: 6px;
-        }
-
-        .receipt-preview {
-            width: 100%;
-            max-height: 220px;
-            object-fit: contain;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .order-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .done-order-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 7px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .delete-prod-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rxyn Shop</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 80px; }
+    header { background: #1e293b; padding: 20px; text-align: center; border-bottom: 1px solid #334155; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    header h1 { font-size: 1.8rem; color: #38bdf8; letter-spacing: 1px; }
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-4px); }
+    .card img { width: 100%; height: 200px; object-fit: cover; background: #0f172a; }
+    .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 8px; }
+    .card-price { font-size: 1.25rem; color: #4ade80; font-weight: bold; margin-bottom: 12px; }
+    .btn { background: #38bdf8; color: #0f172a; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem; transition: 0.2s; }
+    .btn:hover { background: #0284c7; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; margin-top: 8px; }
+    .btn-danger:hover { background: #dc2626; }
+    .fab { position: fixed; bottom: 25px; right: 25px; width: 56px; height: 56px; border-radius: 50%; background: #38bdf8; color: #0f172a; font-size: 28px; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4); display: flex; align-items: center; justify-content: center; font-weight: bold; z-index: 999; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 15px; overflow-y: auto; }
+    .modal.active { display: flex; }
+    .modal-content { background: #1e293b; border: 1px solid #334155; border-radius: 14px; width: 100%; max-width: 500px; padding: 25px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .close-btn { position: absolute; top: 15px; right: 18px; font-size: 24px; cursor: pointer; color: #94a3b8; background: none; border: none; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: #cbd5e1; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .tab-btn { background: #0f172a; color: #94a3b8; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; flex: 1; font-weight: 600; }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .payment-box { background: #0f172a; border: 1px dashed #38bdf8; padding: 14px; border-radius: 10px; margin-bottom: 15px; text-align: center; }
+    .payment-num { font-size: 1.2rem; font-weight: bold; color: #4ade80; margin: 6px 0; user-select: all; }
+    .order-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5; }
+    .order-item img { max-width: 100%; border-radius: 8px; margin-top: 10px; border: 1px solid #334155; }
+    .empty-msg { text-align: center; color: #94a3b8; grid-column: 1 / -1; padding: 40px 0; }
+  </style>
 </head>
 <body>
 
-    <header>
-        <h1>🛍️ Onlayn Mağaza</h1>
-    </header>
+  <header>
+    <h1>🛍️ Rxyn Shop</h1>
+  </header>
 
-    <div class="container">
-        <div id="productsList" class="products-grid"></div>
-        <div id="emptyMessage" class="empty-msg">Hələ ki, satışda məhsul yoxdur. Əlavə etmək üçün aşağıdakı <b>+</b> düyməsinə basın.</div>
+  <div class="container">
+    <div id="productsGrid" class="products-grid">
+      <div class="empty-msg">Məhsullar yüklənir...</div>
     </div>
+  </div>
 
-    <!-- Sağ alt + düyməsi -->
-    <button class="fab-btn" onclick="openKeyModal()" title="Satışa məhsul qoy">+</button>
+  <!-- Satıcı Giriş Düyməsi -->
+  <button class="fab" onclick="openSellerAuth()" title="Satıcı Paneli">+</button>
 
-    <!-- 1. Açar (Key) Pəncərəsi -->
-    <div id="keyModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('keyModal')">&times;</button>
-            <h2>🔐 Satıcı Girişi</h2>
-            <div class="form-group">
-                <label>Satıcı panelinə girmək üçün Key daxil edin:</label>
-                <input type="password" id="secretKeyInput" placeholder="Key yazın...">
-                <p id="keyError" class="error-text">Yanlış key! Yenidən yoxlayın.</p>
-            </div>
-            <button class="submit-btn" onclick="checkKey()">Daxil ol</button>
+  <!-- Müştəri Sifariş Modalı -->
+  <div id="buyModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('buyModal')">&times;</button>
+      <h2 style="margin-bottom: 12px; color: #38bdf8;">Sifarişi Tamamla</h2>
+      <p id="selectedProductInfo" style="margin-bottom: 12px; font-weight: bold;"></p>
+      
+      <div class="payment-box">
+        <div style="font-size: 0.85rem; color: #94a3b8;">Ödəniş üçün Kart / m10 nömrəsi:</div>
+        <div id="displaySellerCard" class="payment-num">Yüklənir...</div>
+        <button type="button" class="btn" style="padding: 6px 12px; font-size: 0.85rem; width: auto;" onclick="copyCard()">Nömrəni Kopyala</button>
+      </div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="form-group">
+          <label>Ad və Soyad</label>
+          <input type="text" id="custName" required placeholder="Məs: Əli Məmmədov">
         </div>
-    </div>
-
-    <!-- 2. Satıcı Menyusu -->
-    <div id="sellerModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('sellerModal')">&times;</button>
-            <h2>📦 Satıcı Paneli</h2>
-            
-            <div class="tabs">
-                <button class="tab-btn active" onclick="switchTab('addTab', this)">Məhsul Qoy</button>
-                <button class="tab-btn" onclick="switchTab('ordersTab', this)">Sifarişlər (<span id="orderCount">0</span>)</button>
-                <button class="tab-btn" onclick="switchTab('cardTab', this)">Kartım</button>
-            </div>
-
-            <!-- Məhsul Əlavə Etmə Bölməsi -->
-            <div id="addTab">
-                <div class="form-group">
-                    <label>Məhsulun adı:</label>
-                    <input type="text" id="prodName" placeholder="Məs: Oyun Qulaqlığı">
-                </div>
-                <div class="form-group">
-                    <label>Qiyməti (AZN):</label>
-                    <input type="number" id="prodPrice" placeholder="Məs: 35">
-                </div>
-                <div class="form-group">
-                    <label>Məhsulun şəkli (Qalereyadan seç):</label>
-                    <input type="file" id="prodImageFile" accept="image/*">
-                </div>
-                <div class="form-group">
-                    <label>Və ya Şəkil Linki (URL):</label>
-                    <input type="text" id="prodImageUrl" placeholder="https://...">
-                </div>
-                <button class="submit-btn" onclick="addProduct()">Satışa Çıxar</button>
-            </div>
-
-            <!-- Gələn Sifarişlər Bölməsi -->
-            <div id="ordersTab" style="display: none;">
-                <div id="ordersList"></div>
-            </div>
-
-            <!-- Satıcının Öz Kart / m10 Nömrəsi -->
-            <div id="cardTab" style="display: none;">
-                <div class="form-group">
-                    <label>Alıcıların pul göndərəcəyi Kart və ya m10 nömrən:</label>
-                    <input type="text" id="sellerCardInput" placeholder="Məs: 4169 7388 0000 0000 (Ad Soyad)">
-                </div>
-                <div class="form-group">
-                    <label>Əlavə qeyd (məs. m10 nömrəsi):</label>
-                    <input type="text" id="sellerNoteInput" placeholder="Məs: m10: 050 123 45 67">
-                </div>
-                <button class="submit-btn" onclick="saveSellerCard()">Yadda Saxla</button>
-            </div>
+        <div class="form-group">
+          <label>Telefon Nömrəsi</label>
+          <input type="tel" id="custPhone" required placeholder="050 000 00 00">
         </div>
-    </div>
-
-    <!-- 3. Müştəri Ödəniş Pəncərəsi -->
-    <div id="buyModal" class="modal">
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeModal('buyModal')">&times;</button>
-            <h2>💸 Ödəniş və Sifariş</h2>
-            <p id="selectedProdInfo" style="margin-bottom: 12px; font-weight: 600; color: #16a34a;"></p>
-            
-            <!-- Satıcının kart məlumatı -->
-            <div class="payment-box">
-                <p>Aşağıdakı hesaba pulu atın və məlumatları doldurun:</p>
-                <div class="card-display" id="displaySellerCard">4169 7388 XXXX XXXX</div>
-                <p id="displaySellerNote" style="font-weight: 600; color: #374151;"></p>
-                <button type="button" class="copy-btn" onclick="copyCardNumber()">📋 Nömrəni Kopyala</button>
-            </div>
-
-            <div class="form-group">
-                <label>Ad və Soyadınız:</label>
-                <input type="text" id="buyerName" placeholder="Ad Soyad">
-            </div>
-            <div class="form-group">
-                <label>Telefon nömrəniz (WhatsApp / Zəng):</label>
-                <input type="tel" id="buyerPhone" placeholder="Məs: 050 123 45 67">
-            </div>
-            <div class="form-group">
-                <label>E-poçt ünvanınız (Email):</label>
-                <input type="email" id="buyerEmail" placeholder="Məs: musteri@gmail.com">
-            </div>
-            <div class="form-group">
-                <label>Çatdırılma Ünvanı:</label>
-                <input type="text" id="buyerAddress" placeholder="Bakı, ünvan / metro...">
-            </div>
-            <div class="form-group">
-                <label>Nə qədər ödəniş etdiniz? (AZN):</label>
-                <input type="number" id="buyerPaidAmount" placeholder="Məs: 35">
-            </div>
-            <div class="form-group">
-                <label>Ödəniş etdiyiniz kartın son 4 rəqəmi:</label>
-                <input type="text" id="buyerCardLast4" maxlength="4" placeholder="Məs: 4589">
-            </div>
-            <div class="form-group">
-                <label>Ödəniş çeki / E-poçt qəbzi şəkli (Skrinşot):</label>
-                <input type="file" id="receiptFile" accept="image/*">
-            </div>
-            <button class="submit-btn" onclick="completePurchase()">✅ Ödəniş Etdim, Göndər</button>
+        <div class="form-group">
+          <label>E-poçt Ünvanı</label>
+          <input type="email" id="custEmail" required placeholder="numune@gmail.com">
         </div>
+        <div class="form-group">
+          <label>Çatdırılma Ünvanı</label>
+          <textarea id="custAddress" rows="2" required placeholder="Şəhər, küçə, ev..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Ödənilən Məbləğ (AZN)</label>
+          <input type="text" id="custAmount" required placeholder="Məs: 25 AZN">
+        </div>
+        <div class="form-group">
+          <label>Ödəniş edilən kartın son 4 rəqəmi</label>
+          <input type="text" id="custLast4" maxlength="4" required placeholder="Məs: 4589">
+        </div>
+        <div class="form-group">
+          <label>Ödəniş Çekinin Şəkli</label>
+          <input type="file" id="custReceipt" accept="image/*" required>
+        </div>
+        <button type="submit" id="submitOrderBtn" class="btn">Sifarişi Göndər</button>
+      </form>
     </div>
+  </div>
 
-    <script>
-        const SECRET_KEY = "slm111";
-        let products = JSON.parse(localStorage.getItem("my_shop_products")) || [];
-        let orders = JSON.parse(localStorage.getItem("my_shop_orders")) || [];
-        let sellerPaymentInfo = JSON.parse(localStorage.getItem("my_shop_card")) || {
-            card: "4169 7388 1234 5678 (Satıcı)",
-            note: "m10: 050 000 00 00"
-        };
+  <!-- Satıcı Paneli Modalı -->
+  <div id="sellerModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('sellerModal')">&times;</button>
+      <h2 style="margin-bottom: 15px; color: #38bdf8;">Satıcı Paneli</h2>
 
-        let isSellerUnlocked = false;
-        let currentBuyingProduct = null;
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('addProdTab', this)">Məhsullar</button>
+        <button class="tab-btn" onclick="switchTab('ordersTab', this)">Sifarişlər</button>
+        <button class="tab-btn" onclick="switchTab('settingsTab', this)">Ödəniş Məlumatı</button>
+      </div>
+
+      <!-- Məhsul Əlavə Et / Sil -->
+      <div id="addProdTab" class="tab-panel active">
+        <form onsubmit="addProduct(event)" style="margin-bottom: 20px;">
+          <div class="form-group">
+            <label>Məhsulun Adı</label>
+            <input type="text" id="prodName" required placeholder="Məhsul adı">
+          </div>
+          <div class="form-group">
+            <label>Qiyməti (AZN)</label>
+            <input type="text" id="prodPrice" required placeholder="Məs: 20 AZN">
+          </div>
+          <div class="form-group">
+            <label>Şəkil Linki (URL) və ya Fayl Seçin</label>
+            <input type="url" id="prodImgUrl" placeholder="https://... (istəyə bağlı)" style="margin-bottom: 8px;">
+            <input type="file" id="prodImgFile" accept="image/*">
+          </div>
+          <button type="submit" id="addProdBtn" class="btn">Məhsulu Satışa Çıxar</button>
+        </form>
+        <h3 style="margin-bottom: 10px; font-size: 1rem;">Mövcud Məhsullar</h3>
+        <div id="sellerProductsList"></div>
+      </div>
+
+      <!-- Gələn Sifarişlər -->
+      <div id="ordersTab" class="tab-panel">
+        <div id="ordersList">Yüklənir...</div>
+      </div>
+
+      <!-- Kart / m10 Ayarı -->
+      <div id="settingsTab" class="tab-panel">
+        <div class="form-group">
+          <label>Müştərilərin ödəniş edəcəyi Kart və ya m10 nömrəsi</label>
+          <input type="text" id="sellerCardInput" placeholder="Məs: 4169 7388 **** **** və ya 050 123 45 67">
+        </div>
+        <button class="btn" onclick="saveSellerCard()">Yadda Saxla</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://rxyn-shop-default-rtdb.firebaseio.com";
+    let products = {};
+    let orders = {};
+    let sellerCard = "Satıcı hələ kart/m10 nömrəsi əlavə etməyib";
+    let currentBuyProduct = null;
+
+    async function loadAllData() {
+      try {
+        const [prodRes, cardRes] = await Promise.all([
+          fetch(`${DB_URL}/products.json`),
+          fetch(`${DB_URL}/sellerCard.json`)
+        ]);
+        products = (await prodRes.json()) || {};
+        const savedCard = await cardRes.json();
+        if (savedCard) sellerCard = savedCard;
 
         renderProducts();
+        renderSellerProducts();
+        document.getElementById("displaySellerCard").innerText = sellerCard;
+        document.getElementById("sellerCardInput").value = savedCard || "";
+      } catch (err) {
+        document.getElementById("productsGrid").innerHTML = '<div class="empty-msg">Xəta baş verdi. İnterneti yoxlayın.</div>';
+      }
+    }
 
-        function openKeyModal() {
-            if (isSellerUnlocked) {
-                openSellerPanel();
-            } else {
-                document.getElementById("secretKeyInput").value = "";
-                document.getElementById("keyError").style.display = "none";
-                document.getElementById("keyModal").classList.add("active");
-            }
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const keys = Object.keys(products);
+      if (keys.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">Hələ ki mağazada məhsul yoxdur.</div>';
+        return;
+      }
+      grid.innerHTML = keys.map(id => {
+        const p = products[id];
+        return `
+          <div class="card">
+            <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x200?text=Şəkil+Yoxdur'">
+            <div class="card-body">
+              <div>
+                <div class="card-title">${p.name}</div>
+                <div class="card-price">${p.price}</div>
+              </div>
+              <button class="btn" onclick="openBuyModal('${id}')">İndi Al</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSellerProducts() {
+      const list = document.getElementById("sellerProductsList");
+      const keys = Object.keys(products);
+      if (keys.length === 0) {
+        list.innerHTML = '<p style="color:#94a3b8; font-size:0.9rem;">Məhsul yoxdur.</p>';
+        return;
+      }
+      list.innerHTML = keys.map(id => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px;">
+          <span>${products[id].name} - <b>${products[id].price}</b></span>
+          <button class="btn btn-danger" style="width:auto; padding:5px 10px; margin:0;" onclick="deleteProduct('${id}')">Sil</button>
+        </div>
+      `).join("");
+    }
+
+    function openSellerAuth() {
+      const code = prompt("Satıcı şifrəsini daxil edin:");
+      if (code === "slm111") {
+        document.getElementById("sellerModal").classList.add("active");
+        loadOrders();
+      } else if (code !== null) {
+        alert("Yanlış şifrə!");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+      if (tabId === "ordersTab") loadOrders();
+    }
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = err => reject(err);
+      });
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById("addProdBtn");
+      btn.disabled = true;
+      btn.innerText = "Yüklənir...";
+
+      try {
+        const name = document.getElementById("prodName").value;
+        const price = document.getElementById("prodPrice").value;
+        const urlInput = document.getElementById("prodImgUrl").value;
+        const fileInput = document.getElementById("prodImgFile").files[0];
+
+        let image = urlInput || "https://via.placeholder.com/300x200?text=Məhsul";
+        if (fileInput) {
+          image = await toBase64(fileInput);
         }
 
-        function checkKey() {
-            const val = document.getElementById("secretKeyInput").value.trim();
-            if (val === SECRET_KEY) {
-                isSellerUnlocked = true;
-                closeModal("keyModal");
-                openSellerPanel();
-            } else {
-                document.getElementById("keyError").style.display = "block";
-            }
-        }
-
-        function openSellerPanel() {
-            renderOrders();
-            document.getElementById("sellerCardInput").value = sellerPaymentInfo.card;
-            document.getElementById("sellerNoteInput").value = sellerPaymentInfo.note;
-            document.getElementById("sellerModal").classList.add("active");
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.remove("active");
-        }
-
-        function switchTab(tabId, btn) {
-            document.getElementById("addTab").style.display = tabId === "addTab" ? "block" : "none";
-            document.getElementById("ordersTab").style.display = tabId === "ordersTab" ? "block" : "none";
-            document.getElementById("cardTab").style.display = tabId === "cardTab" ? "block" : "none";
-            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-        }
-
-        function saveSellerCard() {
-            const card = document.getElementById("sellerCardInput").value.trim();
-            const note = document.getElementById("sellerNoteInput").value.trim();
-            if (!card) {
-                alert("Kart və ya hesab nömrəsini boş qoymayın!");
-                return;
-            }
-            sellerPaymentInfo = { card, note };
-            localStorage.setItem("my_shop_card", JSON.stringify(sellerPaymentInfo));
-            alert("✅ Ödəniş məlumatların yadda saxlanıldı!");
-        }
-
-        function addProduct() {
-            const name = document.getElementById("prodName").value.trim();
-            const price = document.getElementById("prodPrice").value.trim();
-            const fileInput = document.getElementById("prodImageFile");
-            const urlInput = document.getElementById("prodImageUrl").value.trim();
-
-            if (!name || !price) {
-                alert("Zəhmət olmasa məhsulun adını və qiymətini yazın!");
-                return;
-            }
-
-            if (fileInput.files && fileInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    saveProduct(name, price, e.target.result);
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-            } else {
-                const img = urlInput || "https://via.placeholder.com/400x300?text=Sekil+Yoxdur";
-                saveProduct(name, price, img);
-            }
-        }
-
-        function saveProduct(name, price, image) {
-            const newProd = {
-                id: Date.now(),
-                name: name,
-                price: price,
-                image: image
-            };
-            products.unshift(newProd);
-            localStorage.setItem("my_shop_products", JSON.stringify(products));
-            
-            document.getElementById("prodName").value = "";
-            document.getElementById("prodPrice").value = "";
-            document.getElementById("prodImageFile").value = "";
-            document.getElementById("prodImageUrl").value = "";
-
-            renderProducts();
-            closeModal("sellerModal");
-        }
-
-        function deleteProduct(id) {
-            products = products.filter(p => p.id !== id);
-            localStorage.setItem("my_shop_products", JSON.stringify(products));
-            renderProducts();
-        }
-
-        function renderProducts() {
-            const list = document.getElementById("productsList");
-            const empty = document.getElementById("emptyMessage");
-            list.innerHTML = "";
-
-            if (products.length === 0) {
-                empty.style.display = "block";
-                return;
-            }
-            empty.style.display = "none";
-
-            products.forEach(prod => {
-                const card = document.createElement("div");
-                card.className = "product-card";
-                card.innerHTML = `
-                    <img src="${prod.image}" alt="${prod.name}" class="product-img">
-                    <div class="product-info">
-                        <div>
-                            <div class="product-title">${prod.name}</div>
-                            <div class="product-price">${prod.price} AZN</div>
-                        </div>
-                        <button class="buy-btn" onclick="openBuyModal(${prod.id})">İndi Al</button>
-                        ${isSellerUnlocked ? `<button class="delete-prod-btn" onclick="deleteProduct(${prod.id})">Məhsulu Sil</button>` : ""}
-                    </div>
-                `;
-                list.appendChild(card);
-            });
-        }
-
-        function openBuyModal(prodId) {
-            currentBuyingProduct = products.find(p => p.id === prodId);
-            if (!currentBuyingProduct) return;
-
-            document.getElementById("selectedProdInfo").innerText = 
-                `Məhsul: ${currentBuyingProduct.name} — Qiymət: ${currentBuyingProduct.price} AZN`;
-            
-            document.getElementById("displaySellerCard").innerText = sellerPaymentInfo.card;
-            document.getElementById("displaySellerNote").innerText = sellerPaymentInfo.note;
-
-            document.getElementById("buyerName").value = "";
-            document.getElementById("buyerPhone").value = "";
-            document.getElementById("buyerEmail").value = "";
-            document.getElementById("buyerAddress").value = "";
-            document.getElementById("buyerPaidAmount").value = currentBuyingProduct.price;
-            document.getElementById("buyerCardLast4").value = "";
-            document.getElementById("receiptFile").value = "";
-
-            document.getElementById("buyModal").classList.add("active");
-        }
-
-        function copyCardNumber() {
-            navigator.clipboard.writeText(sellerPaymentInfo.card);
-            alert("📋 Kart nömrəsi kopyalandı!");
-        }
-
-        function completePurchase() {
-            const buyerName = document.getElementById("buyerName").value.trim();
-            const buyerPhone = document.getElementById("buyerPhone").value.trim();
-            const buyerEmail = document.getElementById("buyerEmail").value.trim();
-            const buyerAddress = document.getElementById("buyerAddress").value.trim();
-            const paidAmount = document.getElementById("buyerPaidAmount").value.trim();
-            const buyerCardLast4 = document.getElementById("buyerCardLast4").value.trim();
-            const receiptInput = document.getElementById("receiptFile");
-
-            if (!buyerName || !buyerPhone || !buyerAddress || !paidAmount || !buyerCardLast4) {
-                alert("Zəhmət olmasa ad, telefon, ünvan, ödənilən məbləğ və kartın son 4 rəqəmini doldurun!");
-                return;
-            }
-
-            if (receiptInput.files && receiptInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    finalizeOrder(buyerName, buyerPhone, buyerEmail, buyerAddress, paidAmount, buyerCardLast4, e.target.result);
-                };
-                reader.readAsDataURL(receiptInput.files[0]);
-            } else {
-                finalizeOrder(buyerName, buyerPhone, buyerEmail, buyerAddress, paidAmount, buyerCardLast4, null);
-            }
-        }
-
-        function finalizeOrder(buyerName, buyerPhone, buyerEmail, buyerAddress, paidAmount, buyerCardLast4, receiptImg) {
-            const newOrder = {
-                id: Date.now(),
-                productName: currentBuyingProduct.name,
-                productPrice: currentBuyingProduct.price,
-                paidAmount: paidAmount,
-                buyerName: buyerName,
-                buyerPhone: buyerPhone,
-                buyerEmail: buyerEmail || "Qeyd edilməyib",
-                buyerAddress: buyerAddress,
-                cardLast4: buyerCardLast4,
-                receipt: receiptImg,
-                date: new Date().toLocaleString("az-AZ")
-            };
-
-            orders.unshift(newOrder);
-            localStorage.setItem("my_shop_orders", JSON.stringify(orders));
-
-            closeModal("buyModal");
-            alert(`✅ Sifarişiniz göndərildi!\nÖdəniş (${paidAmount} AZN) və məlumatlarınız satıcıya çatdırıldı.`);
-        }
-
-        function deleteOrder(id) {
-            orders = orders.filter(o => o.id !== id);
-            localStorage.setItem("my_shop_orders", JSON.stringify(orders));
-            renderOrders();
-        }
-
-        function renderOrders() {
-            const ordersList = document.getElementById("ordersList");
-            document.getElementById("orderCount").innerText = orders.length;
-            ordersList.innerHTML = "";
-
-            if (orders.length === 0) {
-                ordersList.innerHTML = "<p style='color:#6b7280; text-align:center;'>Hələ ki, sifariş yoxdur.</p>";
-                return;
-            }
-
-            orders.forEach(ord => {
-                const div = document.createElement("div");
-                div.className = "order-item";
-                div.innerHTML = `
-                    <div class="order-header">
-                        <strong>🛍️ ${ord.productName}</strong>
-                        <span class="paid-badge">Ödəniş: ${ord.paidAmount} AZN</span>
-                    </div>
-                    <p><b>👤 Alıcı:</b> ${ord.buyerName}</p>
-                    <p><b>📞 Nömrə:</b> ${ord.buyerPhone}</p>
-                    <p><b>📧 E-poçt:</b> ${ord.buyerEmail}</p>
-                    <p><b>📍 Ünvan:</b> ${ord.buyerAddress}</p>
-                    <p><b>💳 Kartın son 4 rəqəmi:</b> **** ${ord.cardLast4} (Məhsul qiyməti: ${ord.productPrice} AZN)</p>
-                    ${ord.receipt ? `
-                        <div class="receipt-box">
-                            <span>🧾 E-poçt / Ödəniş çeki şəkli (böyütmək üçün kliklə):</span>
-                            <img src="${ord.receipt}" class="receipt-preview" alt="Ödəniş çeki" onclick="window.open(this.src)">
-                        </div>
-                    ` : `<p style="color:#dc2626; font-size:12.5px; margin-top:6px;">⚠️ Müştəri çek şəkli yükləməyib</p>`}
-                    <p style="font-size:12px; color:#6b7280; margin-top:8px;">🕒 Tarix: ${ord.date}</p>
-                    <div class="order-actions">
-                        <button class="done-order-btn" onclick="deleteOrder(${ord.id})">🗑️ Sifarişi Sil / Tamamlandı</button>
-                    </div>
-                `;
-                ordersList.appendChild(div);
-            });
-        }
-
-        document.getElementById("secretKeyInput").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") checkKey();
+        await fetch(`${DB_URL}/products.json`, {
+          method: "POST",
+          body: JSON.stringify({ name, price, image })
         });
-    </script>
+
+        e.target.reset();
+        await loadAllData();
+        alert("✅ Məhsul əlavə edildi!");
+      } catch (err) {
+        alert("Xəta baş verdi!");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Məhsulu Satışa Çıxar";
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Bu məhsulu silmək istədiyinizə əminsiniz?")) return;
+      await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" });
+      await loadAllData();
+    }
+
+    async function saveSellerCard() {
+      const val = document.getElementById("sellerCardInput").value.trim();
+      await fetch(`${DB_URL}/sellerCard.json`, {
+        method: "PUT",
+        body: JSON.stringify(val)
+      });
+      sellerCard = val || "Satıcı hələ kart/m10 nömrəsi əlavə etməyib";
+      document.getElementById("displaySellerCard").innerText = sellerCard;
+      alert("✅ Ödəniş məlumatı yadda saxlanıldı!");
+    }
+
+    function openBuyModal(id) {
+      currentBuyProduct = products[id];
+      document.getElementById("selectedProductInfo").innerText = `Məhsul: ${currentBuyProduct.name} (${currentBuyProduct.price})`;
+      document.getElementById("displaySellerCard").innerText = sellerCard;
+      document.getElementById("buyModal").classList.add("active");
+    }
+
+    function copyCard() {
+      navigator.clipboard.writeText(sellerCard);
+      alert("Nömrə kopyalandı: " + sellerCard);
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.innerText = "Göndərilir...";
+
+      try {
+        const receiptFile = document.getElementById("custReceipt").files[0];
+        const receiptBase64 = receiptFile ? await toBase64(receiptFile) : "";
+
+        const orderData = {
+          product: currentBuyProduct.name,
+          productPrice: currentBuyProduct.price,
+          name: document.getElementById("custName").value,
+          phone: document.getElementById("custPhone").value,
+          email: document.getElementById("custEmail").value,
+          address: document.getElementById("custAddress").value,
+          amount: document.getElementById("custAmount").value,
+          last4: document.getElementById("custLast4").value,
+          receipt: receiptBase64,
+          date: new Date().toLocaleString("az-AZ")
+        };
+
+        await fetch(`${DB_URL}/orders.json`, {
+          method: "POST",
+          body: JSON.stringify(orderData)
+        });
+
+        e.target.reset();
+        closeModal("buyModal");
+        alert("✅ Sifarişiniz qəbul edildi! Tezliklə sizinlə əlaqə saxlanılacaq.");
+      } catch (err) {
+        alert("Sifariş göndərilərkən xəta oldu!");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Sifarişi Göndər";
+      }
+    }
+
+    async function loadOrders() {
+      const list = document.getElementById("ordersList");
+      list.innerHTML = "Yüklənir...";
+      const res = await fetch(`${DB_URL}/orders.json`);
+      orders = (await res.json()) || {};
+      const keys = Object.keys(orders).reverse();
+
+      if (keys.length === 0) {
+        list.innerHTML = '<p style="color:#94a3b8;">Hələ ki sifariş yoxdur.</p>';
+        return;
+      }
+
+      list.innerHTML = keys.map(id => {
+        const o = orders[id];
+        return `
+          <div class="order-item">
+            <div><b>Məhsul:</b> ${o.product} (${o.productPrice})</div>
+            <div><b>Alıcı:</b> ${o.name}</div>
+            <div><b>Telefon:</b> ${o.phone}</div>
+            <div><b>E-poçt:</b> ${o.email}</div>
+            <div><b>Ünvan:</b> ${o.address}</div>
+            <div><b>Ödənilən məbləğ:</b> ${o.amount} | <b>Kart son 4 rəqəm:</b> ${o.last4}</div>
+            <div style="font-size:0.8rem; color:#94a3b8;">Tarix: ${o.date}</div>
+            ${o.receipt ? `<img src="${o.receipt}" alt="Çek">` : ""}
+            <button class="btn btn-danger" onclick="deleteOrder('${id}')">Sifarişi Sil</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm("Sifarişi silmək istəyirsiniz?")) return;
+      await fetch(`${DB_URL}/orders/${id}.json`, { method: "DELETE" });
+      loadOrders();
+    }
+
+    loadAllData();
+  </script>
 </body>
 </html>
